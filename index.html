@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hyperverge AI-Loan Management System</title>
+  <style>
+    /* Reset */
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+
+    body {
+      background: #111; /* Dark background */
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+    }
+
+    /* Glass Card for Login */
+    .glass {
+      background: rgba(20, 20, 20, 0.6);
+      backdrop-filter: blur(18px);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      width: 350px;
+      text-align: center;
+      color: #fff;
+    }
+
+    .glass h2 { margin-bottom: 20px; font-size: 22px; }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      font-size: 15px;
+    }
+    input::placeholder { color: #ccc; }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    button:hover {
+      background: linear-gradient(135deg, #00f2fe, #4facfe);
+      box-shadow: 0 0 12px rgba(79,172,254,0.6);
+      transform: translateY(-1px);
+    }
+
+    /* App Container */
+    #appContainer { display: none; flex-direction: column; height: 100vh; width: 100%; }
+
+    header {
+      background: rgba(0,0,0,0.6);
+      padding: 15px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      position: relative;
+    }
+
+    /* Logout */
+    #logoutBtn {
+      position:absolute;
+      right: 15px;
+      top: 5px;
+      bottom: 10px;
+      background: rgba(184, 38, 62, 0.2);
+      font-size: 10px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      width: auto;
+    }
+    #logoutBtn:hover {
+      background: rgba(255,255,255,0.35);
+      box-shadow: none;
+      transform: none;
+    }
+
+    .container { display: flex; flex: 1; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 230px;
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(12px);
+      padding: 20px;
+      border-right: 1px solid rgba(255,255,255,0.2);
+    }
+    .sidebar button {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .sidebar button:hover {
+      background: rgba(255,255,255,0.3);
+      transform: translateX(2px);
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      background: rgba(0,0,0,0.4);
+      backdrop-filter: blur(10px);
+    }
+
+    .section {
+      display: none;
+      padding: 20px;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(14px);
+      border-radius: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.3);
+      animation: fadeIn 0.5s ease;
+    }
+    .section.active { display: block; }
+
+    h2 { margin-bottom: 15px; color: #fff; }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      text-align: center;
+      color: #fff;
+    }
+    th { background: rgba(255,255,255,0.15); }
+
+    /* Chatbot */
+    #chatbotContainer {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 320px;
+      height: 400px;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(14px);
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+      padding: 15px;
+      color: #fff;
+    }
+    #chatbotMessages { height: 300px; overflow-y: auto; margin-bottom: 10px; }
+    #chatbotInput {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Login Page -->
+  <div id="loginPage" class="glass">
+    <h2>🔐 Login</h2>
+    <input type="text" id="mobile" placeholder="Enter Mobile Number">
+    <button onclick="sendOTP()">Send OTP</button>
+    <div id="otpSection" style="display:none;">
+      <input type="text" id="otp" placeholder="Enter OTP">
+      <button onclick="verifyOTP()">Verify OTP</button>
+    </div>
+  </div>
+
+  <!-- App -->
+  <div id="appContainer">
+    <header>
+      🚀 Hyperverge AI-Loan Management System
+      <button id="logoutBtn" onclick="logout()">Logout</button>
+    </header>
+    <div class="container">
+      <div class="sidebar">
+        <button onclick="showSection('dashboard')">📊 Dashboard</button>
+        <button onclick="showSection('apply')">📝 Apply Loan</button>
+        <button onclick="showSection('loans')">💰 My Loans</button>
+        <button onclick="showSection('emi')">📈 EMI Calculator</button>
+        <button onclick="showSection('documents')">📂 Documents</button>
+        <button onclick="toggleChatbot()">🤖 AI Chatbot</button>
+      </div>
+
+      <div class="main">
+        <!-- Dashboard -->
+        <div id="dashboard" class="section active">
+          <h2>📊 Dashboard</h2>
+          <canvas id="loanChart" width="400" height="150"></canvas>
+          <canvas id="statusChart" width="200" height="20" style="margin-top:40px;"></canvas>
+          <table>
+            <tr><th>Loan Type</th><th>Status</th><th>Amount</th><th>Due Date</th></tr>
+            <tr><td>Home Loan</td><td>Pending</td><td>₹20,00,000</td><td>2025-09-30</td></tr>
+            <tr><td>Car Loan</td><td>Approved</td><td>₹8,00,000</td><td>2025-10-15</td></tr>
+          </table>
+        </div>
+
+        <!-- Apply Loan -->
+        <div id="apply" class="section">
+          <h2>📝 Apply for Loan</h2>
+          <input type="text" id="loanName" placeholder="Full Name">
+          <input type="number" id="loanAmountInput" placeholder="Loan Amount">
+          <select id="loanType">
+            <option>Home Loan</option>
+            <option>Car Loan</option>
+            <option>Personal Loan</option>
+          </select>
+          <button onclick="applyLoan()">Submit Application</button>
+        </div>
+
+        <!-- My Loans -->
+        <div id="loans" class="section">
+          <h2>💰 My Loans</h2>
+          <table id="loanTable">
+            <tr><th>Loan ID</th><th>Type</th><th>Status</th><th>Due Date</th></tr>
+            <tr><td>#001</td><td>Home Loan</td><td>Pending</td><td>2025-09-30</td></tr>
+            <tr><td>#002</td><td>Car Loan</td><td>Approved</td><td>2025-10-15</td></tr>
+          </table>
+        </div>
+
+        <!-- EMI Calculator -->
+        <div id="emi" class="section">
+          <h2>📈 EMI Calculator</h2>
+          <input type="number" id="loanAmount" placeholder="Loan Amount">
+          <input type="number" id="interestRate" placeholder="Interest Rate (%)">
+          <input type="number" id="loanTenure" placeholder="Tenure (Months)">
+          <button onclick="calculateEMI()">Calculate EMI</button>
+          <p id="emiResult"></p>
+        </div>
+
+        <!-- Documents -->
+        <div id="documents" class="section">
+          <h2>📂 Documents</h2>
+          <input type="file" id="docUpload" multiple>
+          <button onclick="uploadDocs()">Submit Documents</button>
+          <p id="docStatus"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chatbot -->
+  <div id="chatbotContainer">
+    <h3>AI Chatbot</h3>
+    <div id="chatbotMessages"></div>
+    <input type="text" id="chatbotInput" placeholder="Type a message..." onkeypress="handleChat(event)">
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    // OTP
+    function sendOTP() {
+      document.getElementById("otpSection").style.display = "block";
+      alert("OTP sent: 1234 (simulation)");
+    }
+    function verifyOTP() {
+      let otp = document.getElementById("otp").value;
+      if (otp === "1234") {
+        document.getElementById("loginPage").style.display = "none";
+        document.getElementById("appContainer").style.display = "flex";
+      } else { alert("Invalid OTP. Try 1234."); }
+    }
+    function logout() {
+      document.getElementById("appContainer").style.display = "none";
+      document.getElementById("loginPage").style.display = "block";
+    }
+
+    // Section Switcher
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    // Chatbot
+    function toggleChatbot() {
+      let bot = document.getElementById('chatbotContainer');
+      bot.style.display = (bot.style.display === 'block') ? 'none' : 'block';
+    }
+    function handleChat(e) {
+      if (e.key === "Enter") {
+        let input = document.getElementById("chatbotInput");
+        let msg = input.value.trim();
+        if (msg) {
+          let chat = document.getElementById("chatbotMessages");
+          chat.innerHTML += `<p><b>You:</b> ${msg}</p>`;
+          chat.innerHTML += `<p><b>Bot:</b> This is a demo reply for "${msg}".</p>`;
+          input.value = "";
+          chat.scrollTop = chat.scrollHeight;
+        }
+      }
+    }
+
+    // Apply Loan
+    let loanId = 3;
+    function applyLoan() {
+      let type = document.getElementById("loanType").value;
+      let amount = document.getElementById("loanAmountInput").value;
+      let table = document.getElementById("loanTable");
+      let row = table.insertRow();
+      row.innerHTML = `<td>#00${loanId++}</td><td>${type}</td><td>Pending</td><td>2025-12-01</td>`;
+      alert("Loan Applied Successfully!");
+    }
+
+    // EMI
+    function calculateEMI() {
+      let P = document.getElementById("loanAmount").value;
+      let R = document.getElementById("interestRate").value / 12 / 100;
+      let N = document.getElementById("loanTenure").value;
+      let emi = (P*R*Math.pow(1+R,N)) / (Math.pow(1+R,N)-1);
+      document.getElementById("emiResult").innerText = "Your EMI is ₹" + emi.toFixed(2);
+    }
+
+    // Docs
+    function uploadDocs() {
+      document.getElementById("docStatus").innerText = "✅ Documents submitted. Status: Under Review.";
+    }
+
+    // Dashboard Charts
+    new Chart(document.getElementById("loanChart"), {
+      type: "bar",
+      data: {
+        labels: ["Home Loan", "Car Loan", "Personal Loan"],
+        datasets: [{ label: "Amount (₹)", data: [2000000, 800000, 500000],
+          backgroundColor: ["#4facfe", "#00f2fe", "#43e97b"] }]
+      }
+    });
+
+    new Chart(document.getElementById("statusChart"), {
+      type: "pie",
+      data: {
+        labels: ["Approved", "Pending", "Rejected"],
+        datasets: [{ data: [2, 1, 0], backgroundColor: ["#43e97b", "#ff9a9e", "#f6d365"] }]
+      }
+    });
+  </script>
+</body>
+</html>
